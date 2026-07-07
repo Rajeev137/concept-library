@@ -4,60 +4,115 @@
 
 /* ─── Color token system ─────────────────────────────────────────────────── */
 
+/* Earthy palette — warm, calm, natural. Café Noir · Kombu · Moss · Tan · Bone.
+   Light mode uses the warm-neutral tones as surfaces with deep earth text.
+   Dark mode stays genuinely dark (Crow / Bleached Cedar surfaces); the light
+   tones (Hearth tan, Winter White cream) appear only as accent + text. */
+
 :root {
-  --bg-primary:      #ffffff;
-  --bg-secondary:    #f8faf6;
-  --bg-tertiary:     #EAF9E7;
-  --bg-accent:       #4CA771;
+  --bg-primary:      #e5d7c4;  /* Bone — cards / panels */
+  --bg-secondary:    #efe6d8;  /* light Bone — app background */
+  --bg-tertiary:     #d9c8ac;  /* Tan-ish — tags / quotes / hover */
+  --bg-accent:       #889063;  /* Moss Green — buttons / selected */
 
-  --text-primary:    #013237;
-  --text-secondary:  #2a3a30;
-  --text-muted:      #4CA771;
-  --text-on-accent:  #ffffff;
+  --text-primary:    #4c3d19;  /* Café Noir — headings */
+  --text-secondary:  #354024;  /* Kombu Green — body */
+  --text-muted:      #6f6a48;  /* muted moss-brown — labels */
+  --text-on-accent:  #f5f0e6;  /* warm white on moss */
 
-  --border-default:  #C0E6BA;
-  --border-subtle:   #e8ede5;
+  --border-default:  #cbb99b;  /* warm tan border */
+  --border-subtle:   #ded0ba;
 
-  --tag-bg:          #EAF9E7;
-  --tag-text:        #4CA771;
+  --tag-bg:          #cfbb99;  /* Tan */
+  --tag-text:        #4c3d19;  /* Café Noir */
 
-  --quote-bg:        #EAF9E7;
-  --quote-border:    #4CA771;
+  --quote-bg:        #ddceb2;
+  --quote-border:    #889063;  /* Moss */
 
-  --danger:          #a44444;
-  --danger-border:   #e8c5c5;
+  --danger:          #9c4a35;  /* warm terracotta-red */
+  --danger-border:   #d8b3a4;
+
+  --grid-line:       rgba(76, 61, 25, 0.07);  /* Café Noir tint */
 }
 
 .dark {
-  --bg-primary:      #0f1a24;
-  --bg-secondary:    #0a0f14;
-  --bg-tertiary:     #172531;
-  --bg-accent:       #C7843B;
+  --bg-primary:      #16181c;  /* near-black neutral — cards / panels */
+  --bg-secondary:    #0c0d0f;  /* black-side — deepest app background */
+  --bg-tertiary:     #22252b;  /* raised neutral — tags / hover */
+  --bg-accent:       #e1caa6;  /* Hearth tan — accent (pops on black) */
 
-  --text-primary:    #F3BD68;
-  --text-secondary:  #b0bfcc;
-  --text-muted:      #C7843B;
-  --text-on-accent:  #0a0f14;
+  --text-primary:    #faf3e1;  /* brighter Winter White — headings pop */
+  --text-secondary:  #ccd2d6;  /* light neutral — body, higher contrast */
+  --text-muted:      #8b98a0;  /* muted blue-gray — labels */
+  --text-on-accent:  #16181c;  /* near-black text on tan accent */
 
-  --border-default:  #2C4657;
-  --border-subtle:   #1e2e3d;
+  --border-default:  #2c313a;  /* cool neutral border */
+  --border-subtle:   #1c1f24;
 
-  --tag-bg:          #1e2e3d;
-  --tag-text:        #C7843B;
+  --tag-bg:          #22252b;
+  --tag-text:        #e8d3b2;  /* light Hearth tan */
 
-  --quote-bg:        #172531;
-  --quote-border:    #C7843B;
+  --quote-bg:        #1a1d22;
+  --quote-border:    #e1caa6;  /* Hearth tan */
 
-  --danger:          #e07070;
-  --danger-border:   #5a3333;
+  --danger:          #e39684;  /* soft terracotta — pops on black */
+  --danger-border:   #43302b;
+
+  --grid-line:       rgba(225, 202, 166, 0.045);  /* faint Hearth tint */
 }
 
 /* ─── Base element styles ────────────────────────────────────────────────── */
 
 @layer base {
-  body {
+  /* Base fill on <html> so the fixed grain layer can sit above it and still
+     render behind app content. */
+  html {
     background-color: var(--bg-secondary);
+  }
+
+  body {
     color: var(--text-secondary);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Subtle paper grain — faint tactile texture behind all content.
+     Inline data: SVG turbulence only (CSP-safe, no external images).
+     Fixed layer; kept very low opacity so it never competes with text. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+  }
+
+  /* In dark mode, screen-blend so the grain lightens rather than darkens. */
+  .dark body::before {
+    opacity: 0.04;
+    mix-blend-mode: screen;
+  }
+
+  /* Graph-paper grid — faint ruled lines over the grain. Separate fixed
+     layer (no blend) so lines read true to the theme tint via --grid-line. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px;
+  }
+
+  /* Headings inherit Figtree; weight carries the hierarchy */
+  h1, h2, h3 {
+    color: var(--text-primary);
   }
 
   /* Writing surfaces — deliberately understimulated */

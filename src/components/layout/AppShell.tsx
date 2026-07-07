@@ -30,7 +30,7 @@ export default function AppShell({ children }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--bg-secondary)]">
+    <div className="flex h-screen overflow-hidden">
       <OfflineBanner />
 
       {isMobile ? (
